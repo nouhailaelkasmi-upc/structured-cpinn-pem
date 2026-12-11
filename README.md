@@ -109,3 +109,7 @@ solution of the circuit, which agrees with the Simulink model to 3e-7 V.
 ## Citation
 
 The reference of the associated article will be added here on publication.
+
+## License
+
+MIT License, see [LICENSE](LICENSE).
