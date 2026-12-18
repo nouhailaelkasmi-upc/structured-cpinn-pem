@@ -1,8 +1,9 @@
 # Structured conditional PINN for temperature-dependent PEM electrolyzer voltage dynamics
 
 MATLAB code, datasets and trained networks for a structured conditional physics-informed neural
-network (CPINN). The network is a short-time predictor of the second-order equivalent circuit of a
-PEM electrolyzer, with a temperature-dependent reversible voltage and ohmic resistance:
+network (CPINN) that predicts the terminal voltage of a PEM electrolyzer cell over short time intervals.
+The physics comes from the equations of a second-order equivalent circuit with a
+temperature-dependent reversible voltage and ohmic resistance:
 
 - a **state subnetwork** reconstructs the two RC branch voltages from (t, I, U_c1,0, U_c2,0);
 - a **voltage subnetwork** additionally receives the temperature T and returns the cell voltage;
@@ -25,7 +26,7 @@ cpinn_setup.m            adds src/ and simulink/ to the path, returns the folder
 src/
   train_cpinn.m          training (Adam + L-BFGS, restartable, warm start, label mask)
   eval_cpinn.m           rollout evaluation on the scenarios below
-  gen_dataset.m          collocation dataset for a training-window length alpha (Simulink)
+  gen_dataset.m          collocation dataset for a training interval factor alpha (Simulink)
   make_noisy_dataset.m   copy of a dataset with Gaussian noise on the labelled voltages
   make_mismatch_dataset.m  labels of an aged plant (drifted parameters), noise, scarce labels
 experiments/
@@ -86,7 +87,7 @@ circuit parameters). Names:
 | Name | Network |
 |---|---|
 | `a5_3x64_seed42` | main model: two subnetworks of 3 × 64 neurons, alpha = 5 |
-| `a{1,2,5,10}_3x128_seed42` | training-window study (3 × 128) |
+| `a{1,2,5,10}_3x128_seed42` | training interval study (3 × 128) |
 | `a5_single_3x128`, `a5_single_3x183` | single shared network |
 | `a5_data_clean`, `a5_data_noise{1,5,10}mV` | residuals + labelled voltages (noise sigma) |
 | `a5_dataonly_*`, `a5_dataalg_*` | without the dynamic residuals: data only / data + algebraic relation |
@@ -108,7 +109,9 @@ solution of the circuit, which agrees with the Simulink model to 3e-7 V.
 
 ## Citation
 
-The reference of the associated article will be added here on publication.
+N. Elkasmi, M. Sabamehr, M. Serra, C. Batlle. A structured conditional physics-informed neural
+network with exact initial-state embedding for temperature-dependent PEM electrolyzer voltage
+dynamics. Manuscript under review. The full reference will be added here on publication.
 
 ## License
 
