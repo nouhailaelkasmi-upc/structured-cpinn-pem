@@ -133,7 +133,7 @@ fig, ax = plt.subplots(figsize=(W2, 1.9))
 cb = {a: M[f"CB_a{a}"] for a in alphas}
 for k, a in enumerate(alphas):
     d = cb[a]; m = d.t < 12.2
-    ax.plot(d.t[m], 1e3 * (d.Upred[m] - d.Utrue[m]), color=SER[[0, 2, 3][k]], lw=0.8,
+    ax.plot(d.t[m], 1e3 * (d.Upred[m] - d.Utrue[m]), color=SER[k], lw=0.8,
             label=f"$\\alpha={a}$ ($T_w$={d.Tw:.2f} s)")
 for s_ in range(1, 3):
     ax.axvline(s_ * cb[1].Dseg, color=C["grey"], lw=0.6, ls=":")
