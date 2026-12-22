@@ -5,7 +5,7 @@ data/dataset_alpha2.mat
 data/dataset_alpha5_*.mat
 # per-model evaluation files and figure outputs (regenerated)
 results/*_eval.mat
-results/drift/*_eval.mat
+results/finetuning/*_eval*
 figures/output/
 figures/rollouts.mat
 # MATLAB / Simulink
@@ -14,4 +14,3 @@ slprj/
 *.asv
 *.autosave
 __pycache__/
-figures/episode_table_alpha5.csv

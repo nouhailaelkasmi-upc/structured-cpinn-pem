@@ -1,5 +1,5 @@
 %% EXPORT_ROLLOUTS  Rollout trajectories behind the figures (no training, a few minutes).
-%  Writes figures/rollouts.mat (same random cases as eval_cpinn) and figures/episode_table_alpha5.csv.
+%  Writes figures/rollouts.mat (same random cases as eval_cpinn).
 %  Then run:  python figures/make_figures.py
 clear; clc;
 here = fileparts(mfilename('fullpath')); root = fileparts(here);
@@ -9,10 +9,8 @@ models = struct( ...
   'main',  m('a5_3x64_seed42'), ...        % main model
   'a5',    m('a5_3x128_seed42'), ...       % 3x128 reference of the window-length, architecture and data studies
   'a1',    m('a1_3x128_seed42'), ...
-  'a2',    m('a2_3x128_seed42'), ...
   'a10',   m('a10_3x128_seed42'), ...
-  'single',m('a5_single_3x128'), ...
-  'n10',   m('a5_data_noise10mV'));
+  'single',m('a5_single_3x128'));
 nm = fieldnames(models); net = struct();
 for k = 1:numel(nm), net.(nm{k}) = loadNet(load(models.(nm{k}))); end
 out = struct();
@@ -21,7 +19,7 @@ out = struct();
 SC = struct('id',{'S1','S2','S3','S4','S5'}, ...
     'Twf',{1, 1/20, NaN, 1, 2}, 'Npts',{800, 400, 120, 800, 1600}, ...
     'type',{'inrange','inrange','smooth60','ood','long'});
-jobs = { 'S1','C',{'main','a5','single','a1','n10'};
+jobs = { 'S1','C',{'main','a5','single'};
          'S3','C',{'main'};
          'S4','C',{'main'};
          'S5','single',{'main','a5','a1','a10'} };
@@ -45,7 +43,7 @@ for j = 1:size(jobs,1)
 end
 
 % ---------- common benchmark, rollout r = 1 ----------
-for m = {'a1','a2','a5','a10'}
+for m = {'a1','a5','a10'}
     n = net.(m{1}); p = n.phys;
     Dseg = 10*p.tau1; nSeg = 10; dtE = 1e-3;
     nWin = ceil(Dseg/n.Ttrain - 1e-4); Tw = Dseg/nWin;
@@ -66,17 +64,8 @@ for m = {'a1','a2','a5','a10'}
     end
     out.(['CB_' m{1}]) = struct('t',tg,'Utrue',Ut,'Upred',Up,'Tw',Tw,'Iseg',Iseg,'Tseg',Tseg,'Dseg',Dseg);
 end
-% gates for the figure of the hard initial condition
-for m = {'a1','a5'}
-    n = net.(m{1}); t = linspace(0,n.Ttrain,400).';
-    out.(['gate_' m{1}]) = struct('t',t, ...
-        'g1',(1-exp(-t/n.phys.tau1))/(1-exp(-n.Ttrain/n.phys.tau1)), ...
-        'g2',(1-exp(-t/n.phys.tau2))/(1-exp(-n.Ttrain/n.phys.tau2)));
-end
 save(fullfile(here,'rollouts.mat'), '-struct', 'out', '-v7');
-D = load(fullfile(P.data,'dataset_alpha5.mat'), 'episode_table');
-writetable(D.episode_table, fullfile(here,'episode_table_alpha5.csv'));
-fprintf('saved rollouts.mat and episode_table_alpha5.csv\n');
+fprintf('saved rollouts.mat\n');
 
 %% ===================================================================
 function net = loadNet(M)
